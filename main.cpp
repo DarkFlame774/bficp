@@ -1,34 +1,44 @@
 #include <iostream>
+#include <cstdio>
+#include <errno.h>
 
-int main() {
-	char ch[] = "+++++++++++++ [ >+++++ <- ] +++++ [ >. <- ]";
-	char cells[30000] = { 0 };
+int main(int argc, char* argv[]) {
+	FILE* file;
+	fopen_s(&file, argv[1], "r");
+	if (file == 0) {
+		perror("fopen failed");
+		return 1;
+	}
+	char cells[300] = { 0 };
 	int currCell = 0;
-	int currI = 0;
-	while (currI < 43) {
-		if (ch[currI] == ' ') currI++;
-		else if (ch[currI] == '+') { cells[currCell]++; currI++; }
-		else if (ch[currI] == '-') { cells[currCell]--; currI++; }
-		else if (ch[currI] == '<') {currCell--; currI++;}
-		else if (ch[currI] == '>') { currCell++; currI++; }
-		else if (ch[currI] == '[') {
+	char ch = 0;
+	while ((ch = fgetc(file)) != EOF) {
+		if (ch == ' ') continue;
+		else if (ch == '+') { cells[currCell]++;}
+		else if (ch == '-') { cells[currCell]--;}
+		else if (ch == '<') {currCell--;}
+		else if (ch == '>') { currCell++;}
+		else if (ch == '[') {
 			if (cells[currCell] == 0) {
-				while (ch[currI] != ']') currI++;
+				while (fgetc(file) != ']') {
+					continue;
+				}
 			}
-			currI++;
 		}
-		else if (ch[currI] == ']') {
+		else if (ch == ']') {
 			if (cells[currCell] != 0) {
-				while (currI != 0 && ch[currI] != '[') currI--;
+				while (fgetc(file) != '[') {
+					fseek(file, -2, SEEK_CUR);
+				}
 			}
-			currI++;
 		}
-		else if (ch[currI] == '.') { std::cout << cells[currCell]; currI++; }
-		else if (ch[currI] == ',') { std::cin >> cells[currCell]; currI++; }
+		else if (ch == '.') { std::cout << cells[currCell];}
+		else if (ch == ',') { std::cin >> cells[currCell];}
 		else {
-			std::cout << "Error no command: " << ch[currI];
+			std::cout << "Error no command: " << ch;
 			break;
 		}
 	}
+	fclose(file);
 	return 0;
 }
