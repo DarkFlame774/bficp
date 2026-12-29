@@ -146,6 +146,8 @@ ipch/
 *.psess
 *.vsp
 *.vspx
+*.vcxproj
+*.filters
 *.sap
 
 # Visual Studio Trace Files
